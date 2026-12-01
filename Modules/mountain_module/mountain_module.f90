@@ -25,6 +25,7 @@ module mountain_module
     !>      1: Use mean annual lapse rate derived from 2.5km GEM (Oct, 2016 to Sept, 2019). (default).
     !>      2: Use monthly lapse rate derived from 2.5km GEM (Oct, 2016 to Sept, 2019).
     !>      3: Use table based on literature values.
+    !>      4: Use option 1 with half the temperature lapse rates (before conservation). Based on Korver et al., (2022) who found lapse rates on Calvert and Hecate Island that were about 50% of the default MMESH temp lapse rates. Do not need to apply to humidity as default MMESH does not adjust humidity.
     !*  ipre: Flag to specify precipitation adjustment method. [--].
     !>      0: None.
     !>      1: Adjustment based on Thornton, 1997. (default).
@@ -565,9 +566,9 @@ module mountain_module
 
         !> Data tables.
         select case (mountain_mesh%pm%ilapse)
-            case (1)
+            case (1, 4)
 
-                !> Option 1:
+                !> Options 1 and 4:
                 !>  Tables of hour month hour lapse rate derived from the high
                 !>  resolution (2.5km by 2.5km) climate model or derived from point observation data.
                 mountain_mesh%pm%tlapse = (/ &
@@ -691,6 +692,12 @@ module mountain_module
                     -6.63, -7.92, -7.45, -7.49, -7.09, -5.97, -5.22, -5.58, -6.30, -6.80, -6.97, -7.01, &
                     -6.60, -7.84, -7.35, -7.32, -6.79, -5.85, -5.15, -5.46, -6.19, -6.75, -6.94, -7.01, &
                     -6.57, -7.81, -7.30, -7.20, -6.58, -5.74, -5.02, -5.35, -6.09, -6.70, -6.90, -6.98 /)
+
+                !> Option 4 halves the elevation-based temperature adjustment.
+                if (mountain_mesh%pm%ilapse == 4) then
+                    mountain_mesh%pm%tlapse = 0.5*mountain_mesh%pm%tlapse
+                end if
+
                 mountain_mesh%pm%dtlapse = (/ &
                     0.52, 0.63, 0.52, 0.50, 0.43, 0.34, 0.34, 0.38, 0.41, 0.50, 0.52, 0.54, &
                     0.52, 0.63, 0.52, 0.50, 0.43, 0.33, 0.33, 0.37, 0.41, 0.50, 0.53, 0.55, &
